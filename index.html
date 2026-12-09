@@ -84,7 +84,7 @@
 </head>
 <body>
 <div id="game">
-  <div class="hud" id="enemyHud"><div class="identity"><div class="avatar">S</div><div><div class="name">AI11</div><div class="lp"><span>LP </span><b id="enemyLP">8000</b></div></div></div><div class="handcount" id="enemyCount">HAND 5</div></div>
+  <div class="hud" id="enemyHud"><div class="identity"><div class="avatar">S</div><div><div class="name">史上最強 AI</div><div class="lp"><span>LP </span><b id="enemyLP">8000</b></div></div></div><div class="handcount" id="enemyCount">HAND 5</div></div>
   <div class="hud" id="playerHud"><div class="identity"><div class="avatar">D</div><div><div class="name">Duelist</div><div class="lp"><span>LP </span><b id="playerLP">8000</b></div></div></div><div class="handcount">DECK <b id="deckCount">20</b></div></div>
 
   <div id="field">
@@ -102,7 +102,7 @@
   <div id="actionMenu"></div>
   <div id="banner"></div>
   <div id="turnShade"><div>相手ターン</div></div>
-  <div id="effectChoice" class="effect-choice"><div class="effect-panel"><div class="effect-title">AI11 // EFFECT</div><div class="effect-copy" id="effectCopy">効果を選択してください</div><button onclick="resolveCyborgEffect('prevent')">このターン、自分へのダメージをすべて0にする</button><button onclick="resolveCyborgEffect('burn')">相手に3000ダメージ</button></div></div>
+  <div id="effectChoice" class="effect-choice"><div class="effect-panel"><div class="effect-title">ﾒCb罪過11 // EFFECT</div><div class="effect-copy" id="effectCopy">効果を選択してください</div><button onclick="resolveCyborgEffect('prevent')">このターン、自分へのダメージをすべて0にする</button><button onclick="resolveCyborgEffect('burn')">相手に3000ダメージ</button></div></div>
   <div id="endOverlay"><div class="panel"><h2 id="endTitle">DUEL END</h2><button onclick="location.reload()">RESTART</button></div></div>
 </div>
 <script>
@@ -110,7 +110,7 @@ const cards=[
  ['青眼の白龍','3000'],['ブラック・マジシャン','2500'],['真紅眼の黒竜','2400'],['ジェノサイド・ウォリア','1500'],['エルフの剣士','1400'],['バスター・ブレイダー','2600'],['暗黒騎士ガイア','2300'],['サイバー・ドラゴン','2100'],['炎の剣士','1800'],['ウィジャ盤','0'],['死者蘇生','0'],['マジック・ジャマー','0']
 ];
 let playerLP=8000,enemyLP=8000,deck=20,enemyDeck=20,turn='player',phase=2,enemyTurnCount=0;
-const specialCard={name:'AI11',atk:3950,def:3700};
+const specialCard={name:'ﾒCb罪過11',atk:3950,def:3700};
 const playerSpecialCard={name:'ﾗｰﾉﾖｸｼﾝﾘｭｳ',atk:4000,def:4000};
 const enemyFieldSpell={name:'ｹﾞﾝﾒﾉﾍｷﾚｷ',kind:'ﾌｨｰﾝﾄﾞﾏｼﾞｯｸｶｰﾄﾞ'};
 const handEl=document.getElementById('hand'), menu=document.getElementById('actionMenu'), logEl=document.getElementById('log');
