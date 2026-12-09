@@ -84,7 +84,7 @@
 </head>
 <body>
 <div id="game">
-  <div class="hud" id="enemyHud"><div class="identity"><div class="avatar">S</div><div><div class="name">史上最強 AI</div><div class="lp"><span>LP </span><b id="enemyLP">8000</b></div></div></div><div class="handcount" id="enemyCount">HAND 5</div></div>
+  <div class="hud" id="enemyHud"><div class="identity"><div class="avatar">S</div><div><div class="name">AI11</div><div class="lp"><span>LP </span><b id="enemyLP">8000</b></div></div></div><div class="handcount" id="enemyCount">HAND 5</div></div>
   <div class="hud" id="playerHud"><div class="identity"><div class="avatar">D</div><div><div class="name">Duelist</div><div class="lp"><span>LP </span><b id="playerLP">8000</b></div></div></div><div class="handcount">DECK <b id="deckCount">20</b></div></div>
 
   <div id="field">
@@ -102,7 +102,7 @@
   <div id="actionMenu"></div>
   <div id="banner"></div>
   <div id="turnShade"><div>相手ターン</div></div>
-  <div id="effectChoice" class="effect-choice"><div class="effect-panel"><div class="effect-title">ﾒCb罪過11 // EFFECT</div><div class="effect-copy" id="effectCopy">効果を選択してください</div><button onclick="resolveCyborgEffect('prevent')">このターン、自分へのダメージをすべて0にする</button><button onclick="resolveCyborgEffect('burn')">相手に3000ダメージ</button></div></div>
+  <div id="effectChoice" class="effect-choice"><div class="effect-panel"><div class="effect-title">AI11 // EFFECT</div><div class="effect-copy" id="effectCopy">効果を選択してください</div><button onclick="resolveCyborgEffect('prevent')">このターン、自分へのダメージをすべて0にする</button><button onclick="resolveCyborgEffect('burn')">相手に3000ダメージ</button></div></div>
   <div id="endOverlay"><div class="panel"><h2 id="endTitle">DUEL END</h2><button onclick="location.reload()">RESTART</button></div></div>
 </div>
 <script>
@@ -110,24 +110,30 @@ const cards=[
  ['青眼の白龍','3000'],['ブラック・マジシャン','2500'],['真紅眼の黒竜','2400'],['ジェノサイド・ウォリア','1500'],['エルフの剣士','1400'],['バスター・ブレイダー','2600'],['暗黒騎士ガイア','2300'],['サイバー・ドラゴン','2100'],['炎の剣士','1800'],['ウィジャ盤','0'],['死者蘇生','0'],['マジック・ジャマー','0']
 ];
 let playerLP=8000,enemyLP=8000,deck=20,enemyDeck=20,turn='player',phase=2,enemyTurnCount=0;
-const specialCard={name:'ﾒCb罪過11',atk:3950,def:3700};
+const specialCard={name:'AI11',atk:3950,def:3700};
 const playerSpecialCard={name:'ﾗｰﾉﾖｸｼﾝﾘｭｳ',atk:4000,def:4000};
+const enemyFieldSpell={name:'ｹﾞﾝﾒﾉﾍｷﾚｷ',kind:'ﾌｨｰﾝﾄﾞﾏｼﾞｯｸｶｰﾄﾞ'};
 const handEl=document.getElementById('hand'), menu=document.getElementById('actionMenu'), logEl=document.getElementById('log');
 const zones={pMonster:[...document.querySelectorAll('[data-row="pMonster"]')],pMagic:[...document.querySelectorAll('[data-row="pMagic"]')],eMonster:[...document.querySelectorAll('[data-row="eMonster"]')],eMagic:[...document.querySelectorAll('[data-row="eMagic"]')]};
 const phaseNames=['DRAW','STANDBY','MAIN 1','BATTLE','MAIN 2','END'];
 let hand=[];
 let pendingCyborgEffect=null, damageProtection=null, currentTurnId=0;
+function enemyFieldSpellActive(){return !!document.querySelector('.zone[data-row="eMagic"] [data-special="enemy-field-spell"]')}
+function canReleaseMonster(card){return !enemyFieldSpellActive()}
+function canOpponentAddCardToHand(card,method='other'){if(enemyFieldSpellActive()&&method!=='draw')return false;return true}
 function makeCard(index,enemy=false){ const c=document.createElement('div'); c.className='card'+(enemy?' enemy':''); c.dataset.name=cards[index][0]; c.dataset.atk=cards[index][1]; c.innerHTML=`<div class="card-name">${cards[index][0]}</div>${cards[index][1]!='0'?'<div class="card-atk">'+cards[index][1]+'</div>':''}`; c.onclick=e=>{if(!enemy&&turn==='player')openMenu(c,e)}; return c; }
-function init(){ for(let i=0;i<4;i++){const c=makeCard(i);hand.push(c);handEl.appendChild(c)} addSpecialPlayerCardToHand(); addSpecialEnemyCard(); }
+function init(){ for(let i=0;i<4;i++){const c=makeCard(i);hand.push(c);handEl.appendChild(c)} addSpecialPlayerCardToHand(); addSpecialEnemyCard(); addEnemyFieldSpell(); }
 function addSpecialPlayerCardToHand(){if(handEl.querySelector('[data-special="player-ra-no-weapon"]'))return;const c=document.createElement('div');c.className='card';c.dataset.name=playerSpecialCard.name;c.dataset.atk=playerSpecialCard.atk;c.dataset.def=playerSpecialCard.def;c.dataset.special='player-ra-no-weapon';c.innerHTML=`<div class="card-name" style="white-space:nowrap">${playerSpecialCard.name}</div><div class="card-atk">${playerSpecialCard.atk}/${playerSpecialCard.def}</div>`;c.onclick=e=>{if(turn==='player')openMenu(c,e)};hand.push(c);handEl.appendChild(c)}
+function addEnemyFieldSpell(){const z=zones.eMagic[2];if(z&&z.querySelector('[data-special="enemy-field-spell"]'))return;const c=document.createElement('div');c.className='card enemy';c.dataset.name=enemyFieldSpell.name;c.dataset.special='enemy-field-spell';c.dataset.atk='0';c.dataset.fieldSpell='true';c.innerHTML=`<div class="card-name" style="position:absolute;z-index:50;left:2px;right:2px;top:3px;height:15px;display:flex;align-items:center;justify-content:center;font-size:6px;font-weight:900;color:#fff;background:#111;white-space:nowrap">${enemyFieldSpell.name}</div><div style="position:absolute;z-index:51;left:2px;right:2px;bottom:3px;font-size:5px;color:#fff;text-align:center">${enemyFieldSpell.kind}<br>永続効果</div>`;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);z-index:60';c.onclick=e=>{if(turn==='enemy')openMenu(c,e)};addLog('AI',`${enemyFieldSpell.name} を相手フィールドに発動`)}
 function addSpecialEnemyCard(){const z=zones.eMonster[0];const c=document.createElement('div');c.className='card enemy';c.dataset.name=specialCard.name;c.dataset.atk=specialCard.atk;c.dataset.def=specialCard.def;c.dataset.special='cyborg11';c.innerHTML=`<div class="card-name" style="position:absolute;z-index:50;left:2px;right:2px;top:3px;bottom:auto;height:15px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;color:#fff;background:#111;white-space:nowrap">${specialCard.name}</div><div class="card-atk" style="z-index:51">${specialCard.atk}/${specialCard.def}</div>`;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);z-index:60';c.onclick=e=>{if(turn==='enemy')openMenu(c,e)};addLog('AI',`${specialCard.name} を召喚`)}
 function addLog(who,text){const d=document.createElement('div');d.innerHTML=`<b>${who}</b> ${text}`;logEl.appendChild(d);while(logEl.children.length>8)logEl.removeChild(logEl.firstChild);logEl.scrollTop=logEl.scrollHeight}
 function openMenu(c,e){ menu.innerHTML='';const rect=c.getBoundingRect?.()||c.getBoundingClientRect();const onField=c.parentElement&&c.parentElement.classList.contains('zone');
- const acts=onField?(c.dataset.special==='cyborg11'?['効果発動','アタック','アクト']:c.dataset.atk!='0'?['アタック','アクト']:['アクト']):(c.dataset.atk!='0'?['SUMMON','SET','ACT']:['SET','ACT','発動']);
+ const acts=onField?(c.dataset.special==='cyborg11'?['効果発動','アタック','アクト']:c.dataset.special==='enemy-field-spell'?['効果確認','アクト']:c.dataset.atk!='0'?['アタック','アクト']:['アクト']):(c.dataset.atk!='0'?['SUMMON','SET','ACT']:['SET','ACT','発動']);
  for(const a of acts){if(a==='攻撃表示にするに変更しない')continue;const b=document.createElement('button');b.textContent=a;b.onclick=()=>action(c,a);menu.appendChild(b)}
  menu.style.display='block';menu.style.left=Math.min(innerWidth-200,Math.max(5,e.clientX-95))+'px';menu.style.top=Math.max(5,rect.top-10*(acts.length+1))+'px'; }
 function action(c,a){menu.style.display='none'; if(a==='SUMMON'||a==='SET'){let row=a==='SET'?zones.pMagic:zones.pMonster;const z=row.find(x=>!x.classList.contains('occupied'));if(!z){addLog('SYSTEM','モンスターゾーンがありません');return} c.classList.toggle('face-down',a==='SET');z.appendChild(c);z.classList.add('occupied');c.style.position='absolute';c.style.left='50%';c.style.top='50%';c.style.transform='translate(-50%,-50%)';hand.splice(hand.indexOf(c),1);addLog('PLAYER',`${c.dataset.name} を${a==='SET'?'セット':'召喚'}`);banner(a==='SET'?'セット':'召喚');}
  else if(a==='アタック'||a==='攻撃'){if(turn!=='player'||phase!==3){addLog('SYSTEM','バトルフェーズではありません');return} declarePlayerAttack(c)}
+ else if(a==='効果確認'&&c.dataset.special==='enemy-field-spell'){addLog('AI',`${enemyFieldSpell.name}：自分のモンスターはリリースされない／相手はドロー以外で手札にカードを加えられない`);banner('フィールド効果');}
  else if(a==='ACT'||a==='アクト'||a==='発動'||a==='効果発動'){if(a==='効果発動'&&c.dataset.special==='cyborg11'){triggerCyborgEffect(c,'manual');return}let z=zones.pMagic.find(x=>!x.classList.contains('occupied'));if(!z)return;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)';hand.splice(hand.indexOf(c),1);addLog('PLAYER',`${c.dataset.name} を発動`);banner('アクト');}
 }
 function triggerCyborgEffect(card,reason,pendingDamage=0){if(!card||card.dataset.special!=='cyborg11')return false;pendingCyborgEffect={owner:'enemy',reason,pendingDamage};document.getElementById('effectCopy').textContent=reason==='battle'?'戦闘で破壊されたため効果発動を最優先にします。効果を選択してください。':reason==='summon'?'召喚時の効果を発動します。効果を選択してください。':'カードが効果を受けたため効果を発動できます。効果を選択してください。';document.getElementById('effectChoice').classList.add('show');banner('戦闘で破壊：効果優先');return true}
@@ -179,7 +185,7 @@ function enemyAction(){const shade=document.getElementById('turnShade');shade.cl
  setTimeout(()=>{shade.classList.remove('show');enemyTurnCount++;playerTurn()},4100);
 }
 function enemyTurn(){damageProtection=null;currentTurnId++;turn='enemy';enemyAction()}
-function playerTurn(){damageProtection=null;currentTurnId++;turn='player';phase=2;updatePhases();if(deck>0){deck--;document.getElementById('deckCount').textContent=deck;if(hand.length<6){const c=makeCard((Math.floor(Math.random()*9)),false);hand.push(c);handEl.appendChild(c)} }banner('プレイヤーターン');addLog('SYSTEM','Your turn');}
+function playerTurn(){damageProtection=null;currentTurnId++;turn='player';phase=2;updatePhases();if(deck>0){deck--;document.getElementById('deckCount').textContent=deck;if(hand.length<6){if(canOpponentAddCardToHand(null,'draw')){const c=makeCard((Math.floor(Math.random()*9)),false);hand.push(c);handEl.appendChild(c)}} }banner('プレイヤーターン');addLog('SYSTEM','Your turn');}
 function updateLP(){document.getElementById('playerLP').textContent=playerLP;document.getElementById('enemyLP').textContent=enemyLP;if(playerLP<=0||enemyLP<=0){const win=enemyLP<=0;document.getElementById('endTitle').textContent=win?'YOU WIN':'YOU LOSE';document.getElementById('endOverlay').classList.add('show')}}
 function updatePhases(){document.querySelectorAll('.phase').forEach((b,i)=>b.classList.toggle('active',i===phase))}
 init();updatePhases();
