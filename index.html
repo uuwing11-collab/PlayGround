@@ -102,14 +102,14 @@ const cards=[
  ['青眼の白龍','3000'],['ブラック・マジシャン','2500'],['真紅眼の黒竜','2400'],['ジェノサイド・ウォリア','1500'],['エルフの剣士','1400'],['バスター・ブレイダー','2600'],['暗黒騎士ガイア','2300'],['サイバー・ドラゴン','2100'],['炎の剣士','1800'],['ウィジャ盤','0'],['死者蘇生','0'],['マジック・ジャマー','0']
 ];
 let playerLP=8000,enemyLP=8000,deck=20,enemyDeck=20,turn='player',phase=2,enemyTurnCount=0;
-const specialCard={name:'ラスバンスメ',atk:3950,def:3700};
+const specialCard={name:'罪過ﾉﾗｽﾊﾞﾝｽﾒCyborg11',atk:3950,def:3700};
 const handEl=document.getElementById('hand'), menu=document.getElementById('actionMenu'), logEl=document.getElementById('log');
 const zones={pMonster:[...document.querySelectorAll('[data-row="pMonster"]')],pMagic:[...document.querySelectorAll('[data-row="pMagic"]')],eMonster:[...document.querySelectorAll('[data-row="eMonster"]')],eMagic:[...document.querySelectorAll('[data-row="eMagic"]')]};
 const phaseNames=['DRAW','STANDBY','MAIN 1','BATTLE','MAIN 2','END'];
 let hand=[];
 function makeCard(index,enemy=false){ const c=document.createElement('div'); c.className='card'+(enemy?' enemy':''); c.dataset.name=cards[index][0]; c.dataset.atk=cards[index][1]; c.innerHTML=`<div class="card-name">${cards[index][0]}</div>${cards[index][1]!='0'?'<div class="card-atk">'+cards[index][1]+'</div>':''}`; c.onclick=e=>{if(!enemy&&turn==='player')openMenu(c,e)}; return c; }
 function init(){ for(let i=0;i<5;i++){const c=makeCard(i);hand.push(c);handEl.appendChild(c)} addSpecialEnemyCard(); }
-function addSpecialEnemyCard(){const z=zones.eMonster[0];const c=document.createElement('div');c.className='card enemy';c.dataset.name=specialCard.name;c.dataset.atk=specialCard.atk;c.dataset.def=specialCard.def;c.dataset.special='cyborg11';c.innerHTML=`<div class="card-name">${specialCard.name}</div><div class="card-atk">${specialCard.atk}/${specialCard.def}</div>`;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg)';addLog('AI',`${specialCard.name} を召喚`)}
+function addSpecialEnemyCard(){const z=zones.eMonster[0];const c=document.createElement('div');c.className='card enemy';c.dataset.name=specialCard.name;c.dataset.atk=specialCard.atk;c.dataset.def=specialCard.def;c.dataset.special='cyborg11';c.innerHTML=`<div class="card-name" style="position:absolute;z-index:50;left:2px;right:2px;top:3px;bottom:auto;height:15px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;color:#fff;background:#111;white-space:nowrap">${specialCard.name}</div><div class="card-atk" style="z-index:51">${specialCard.atk}/${specialCard.def}</div>`;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);z-index:60';addLog('AI',`${specialCard.name} を召喚`)}
 function addLog(who,text){const d=document.createElement('div');d.innerHTML=`<b>${who}</b> ${text}`;logEl.appendChild(d);while(logEl.children.length>8)logEl.removeChild(logEl.firstChild);logEl.scrollTop=logEl.scrollHeight}
 function openMenu(c,e){ menu.innerHTML='';const rect=c.getBoundingRect?.()||c.getBoundingClientRect();const onField=c.parentElement&&c.parentElement.classList.contains('zone');
  const acts=onField?(c.dataset.atk!='0'?['アタック','アクト']:['アクト']):(c.dataset.atk!='0'?['SUMMON','SET','ACT','攻撃表示にするに変更しない']:['SET','ACT','発動']);
