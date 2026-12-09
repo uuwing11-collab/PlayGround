@@ -29,6 +29,23 @@
     .phase-btn{border-color:#555;background:#fff;color:#111}.phase-btn:hover{background:#111;color:#fff}
     .handbar{background:#eee;border-top-color:#bbb}.log{color:#555}.log b{color:#111}
     .overlay{background:rgba(255,255,255,.82)}
+
+    /* Square white edition */
+    @media(min-width:701px){
+      body{display:grid;place-items:center;background:#ededed}
+      .game{width:min(100dvh,100vw);height:min(100dvh,100vw);min-height:0;grid-template-rows:76px 1fr 150px}
+      .topbar{height:76px;grid-template-columns:150px 1fr 150px;padding:8px 18px}
+      .brand{font-size:13px}.brand b{font-size:7px;margin-top:6px}
+      .life strong{font-size:28px}.life span,.phase span{font-size:8px}
+      .phase b{font-size:11px;margin-top:5px}
+      .field{width:calc(100% - 24px);padding:8px 0;grid-template-columns:1fr 100px 1fr;gap:10px}
+      .side-name{height:22px;font-size:7px}
+      .zonegrid{grid-template-rows:72px 72px;gap:5px}
+      .card{padding:3px}.card-name{height:11px;font-size:6px;line-height:11px}.card-art{height:32px;font-size:16px;margin:3px 0}.card-text{font-size:4px}.card-stat{height:9px;font-size:6px;line-height:9px}
+      .turn{padding:8px 4px;font-size:7px}.turn b{font-size:11px}.grave{width:48px;height:58px;margin-top:10px}
+      .handbar{height:150px;padding:7px 20px;gap:5px}.handbar .card{width:86px;height:136px}.handbar .card-name{height:14px;font-size:7px}.handbar .card-art{height:60px;font-size:24px}.handbar .card-text{font-size:5px}.handbar .card-stat{height:12px;font-size:7px}
+      .phase-btn{bottom:158px;right:14px;padding:7px 9px;font-size:8px}.log{left:14px;bottom:158px;width:180px;font-size:8px}
+    }
   </style>
 </head>
 <body>
