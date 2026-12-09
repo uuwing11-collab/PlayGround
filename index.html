@@ -102,7 +102,7 @@ const cards=[
  ['青眼の白龍','3000'],['ブラック・マジシャン','2500'],['真紅眼の黒竜','2400'],['ジェノサイド・ウォリア','1500'],['エルフの剣士','1400'],['バスター・ブレイダー','2600'],['暗黒騎士ガイア','2300'],['サイバー・ドラゴン','2100'],['炎の剣士','1800'],['ウィジャ盤','0'],['死者蘇生','0'],['マジック・ジャマー','0']
 ];
 let playerLP=8000,enemyLP=8000,deck=20,enemyDeck=20,turn='player',phase=2,enemyTurnCount=0;
-const specialCard={name:'罪過ノラスバンスメCyborg11',atk:3950,def:3700};
+const specialCard={name:'ラスバンスメ',atk:3950,def:3700};
 const handEl=document.getElementById('hand'), menu=document.getElementById('actionMenu'), logEl=document.getElementById('log');
 const zones={pMonster:[...document.querySelectorAll('[data-row="pMonster"]')],pMagic:[...document.querySelectorAll('[data-row="pMagic"]')],eMonster:[...document.querySelectorAll('[data-row="eMonster"]')],eMagic:[...document.querySelectorAll('[data-row="eMagic"]')]};
 const phaseNames=['DRAW','STANDBY','MAIN 1','BATTLE','MAIN 2','END'];
