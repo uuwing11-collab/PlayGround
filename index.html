@@ -134,7 +134,40 @@ function triggerCyborgEffect(card,reason,pendingDamage=0){if(!card||card.dataset
 function onCardAffectedByEffect(card){return triggerCyborgEffect(card,'effect')}
 function resolveCyborgEffect(choice){if(!pendingCyborgEffect)return;const pending=pendingCyborgEffect;const owner=pending.owner;pendingCyborgEffect=null;document.getElementById('effectChoice').classList.remove('show');if(choice==='prevent'){damageProtection={side:owner,turnId:currentTurnId};addLog(owner==='enemy'?'AI':'PLAYER','効果：このターン、自分へのダメージをすべて0にする');if(pending.pendingDamage>0)addLog('SYSTEM',`戦闘ダメージ ${pending.pendingDamage} は効果で0`);banner('ダメージ無効')}else{if(owner==='enemy'){dealDamage('player',3000);addLog('AI','効果：相手に3000バーンダメージ')}else{dealDamage('enemy',3000);addLog('PLAYER','効果：相手に3000バーンダメージ')}banner('3000 BURN')}updateLP()}
 function dealDamage(side,amount){if(amount<=0)return;if(damageProtection&&damageProtection.side===side&&damageProtection.turnId===currentTurnId){addLog('SYSTEM',`${side==='enemy'?'AI':'自分'}へのダメージは効果で0`);return}if(side==='player')playerLP=Math.max(0,playerLP-amount);else enemyLP=Math.max(0,enemyLP-amount)}
-function declarePlayerAttack(attacker){const defenders=[...document.querySelectorAll('.zone[data-row="eMonster"] .card')];const av=+attacker.dataset.atk||0;attacker.style.filter='brightness(1.8)';addLog('PLAYER',`${attacker.dataset.name} の攻撃宣言`);banner('アタック');setTimeout(()=>{attacker.style.filter='';if(defenders.length){const defender=defenders[0],dv=+defender.dataset.atk||0;if(av>dv){const destroyedSpecial=defender.dataset.special==='cyborg11';const battleDamage=av-dv;defender.remove();defender.parentElement.classList.remove('occupied');if(destroyedSpecial){triggerCyborgEffect(defender,'battle',battleDamage)}else{dealDamage('enemy',battleDamage)}addLog('PLAYER','モンスターを破壊')}else if(dv>av){attacker.remove();attacker.parentElement.classList.remove('occupied');dealDamage('player',dv-av);addLog('PLAYER','攻撃モンスターが破壊された')}else{const destroyedSpecial=defender.dataset.special==='cyborg11';defender.remove();attacker.remove();defender.parentElement.classList.remove('occupied');attacker.parentElement.classList.remove('occupied');addLog('PLAYER','引き分け破壊');if(destroyedSpecial)triggerCyborgEffect(defender,'battle',0)}}else{dealDamage('enemy',av);addLog('PLAYER',`直接攻撃 ${av} ダメージ`)}updateLP()},350)}
+function declarePlayerAttack(attacker){
+ const defenders=[...document.querySelectorAll('.zone[data-row="eMonster"] .card')];
+ const av=+attacker.dataset.atk||0;
+ attacker.style.filter='brightness(1.8)';
+ addLog('PLAYER',`${attacker.dataset.name} の攻撃宣言`);
+ banner('アタック');
+ setTimeout(()=>{
+  attacker.style.filter='';
+  if(defenders.length){
+   const defender=defenders[0],dv=+defender.dataset.atk||0;
+   if(av>dv){
+    const destroyedSpecial=defender.dataset.special==='cyborg11';
+    const battleDamage=av-dv;
+    if(destroyedSpecial){triggerCyborgEffect(defender,'battle',battleDamage)}
+    else{dealDamage('enemy',battleDamage)}
+    defender.remove();defender.parentElement.classList.remove('occupied');
+    addLog('PLAYER','モンスターを破壊');
+   }else if(dv>av){
+    attacker.remove();attacker.parentElement.classList.remove('occupied');
+    dealDamage('player',dv-av);
+    addLog('PLAYER','攻撃モンスターが破壊された');
+   }else{
+    const destroyedSpecial=defender.dataset.special==='cyborg11';
+    if(destroyedSpecial)triggerCyborgEffect(defender,'battle',0);
+    defender.remove();attacker.remove();
+    defender.parentElement.classList.remove('occupied');attacker.parentElement.classList.remove('occupied');
+    addLog('PLAYER','引き分け破壊');
+   }
+  }else{
+   dealDamage('enemy',av);addLog('PLAYER',`直接攻撃 ${av} ダメージ`);
+  }
+  updateLP();
+ },350)
+}
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.classList.contains('card'))menu.style.display='none'});
 function banner(t){const b=document.getElementById('banner');b.textContent=t;b.className='show';setTimeout(()=>b.className='',650)}
 function updatePhases(){document.querySelectorAll('.phase').forEach((b,i)=>b.classList.toggle('active',i===phase))}
