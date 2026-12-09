@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>黒き決闘 — Yu-Gi-Oh Card Battle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">決</span><div><b>黒き決闘</b><small>DARK DUEL</small></div></div>
+      <div class="phase-track" id="phaseTrack"></div>
+      <button class="icon-btn" id="rulesBtn" aria-label="ルール">？</button>
+    </header>
+
+    <main class="duelfield">
+      <section class="side opponent">
+        <div class="lifebar"><span>相手</span><b id="enemyLp">4000</b><em>LP</em></div>
+        <div class="enemy-hand" id="enemyHand"></div>
+      </section>
+
+      <section class="board">
+        <div class="zone-row enemy-row" id="enemyRow"></div>
+        <div class="centerline"><span>ENEMY FIELD</span><i></i><span>YOUR FIELD</span></div>
+        <div class="zone-row player-row" id="playerRow"></div>
+      </section>
+
+      <section class="side player">
+        <div class="lifebar"><span>自分</span><b id="playerLp">4000</b><em>LP</em></div>
+        <div class="hand" id="playerHand"></div>
+      </section>
+    </main>
+
+    <aside class="action-panel">
+      <div class="turn-info"><span id="turnLabel">ターン 1</span><strong id="turnOwner">自分ターン</strong></div>
+      <div class="buttons">
+        <button id="phaseBtn" class="primary">バトルフェイズへ</button>
+        <button id="endBtn">ターン終了</button>
+      </div>
+    </aside>
+
+    <div class="log" id="log"><span>決闘開始</span></div>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">×</button>
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
