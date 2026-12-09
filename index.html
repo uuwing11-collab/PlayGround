@@ -103,12 +103,14 @@ const cards=[
 ];
 let playerLP=8000,enemyLP=8000,deck=20,enemyDeck=20,turn='player',phase=2,enemyTurnCount=0;
 const specialCard={name:'ﾒCb罪過11',atk:3950,def:3700};
+const playerSpecialCard={name:'ﾗｰﾉﾖｸｼﾝﾘｭｳ',atk:4000,def:4000};
 const handEl=document.getElementById('hand'), menu=document.getElementById('actionMenu'), logEl=document.getElementById('log');
 const zones={pMonster:[...document.querySelectorAll('[data-row="pMonster"]')],pMagic:[...document.querySelectorAll('[data-row="pMagic"]')],eMonster:[...document.querySelectorAll('[data-row="eMonster"]')],eMagic:[...document.querySelectorAll('[data-row="eMagic"]')]};
 const phaseNames=['DRAW','STANDBY','MAIN 1','BATTLE','MAIN 2','END'];
 let hand=[];
 function makeCard(index,enemy=false){ const c=document.createElement('div'); c.className='card'+(enemy?' enemy':''); c.dataset.name=cards[index][0]; c.dataset.atk=cards[index][1]; c.innerHTML=`<div class="card-name">${cards[index][0]}</div>${cards[index][1]!='0'?'<div class="card-atk">'+cards[index][1]+'</div>':''}`; c.onclick=e=>{if(!enemy&&turn==='player')openMenu(c,e)}; return c; }
-function init(){ for(let i=0;i<5;i++){const c=makeCard(i);hand.push(c);handEl.appendChild(c)} addSpecialEnemyCard(); }
+function init(){ for(let i=0;i<4;i++){const c=makeCard(i);hand.push(c);handEl.appendChild(c)} addSpecialPlayerCardToHand(); addSpecialEnemyCard(); }
+function addSpecialPlayerCardToHand(){if(handEl.querySelector('[data-special="player-ra-no-weapon"]'))return;const c=document.createElement('div');c.className='card';c.dataset.name=playerSpecialCard.name;c.dataset.atk=playerSpecialCard.atk;c.dataset.def=playerSpecialCard.def;c.dataset.special='player-ra-no-weapon';c.innerHTML=`<div class="card-name" style="white-space:nowrap">${playerSpecialCard.name}</div><div class="card-atk">${playerSpecialCard.atk}/${playerSpecialCard.def}</div>`;c.onclick=e=>{if(turn==='player')openMenu(c,e)};hand.push(c);handEl.appendChild(c)}
 function addSpecialEnemyCard(){const z=zones.eMonster[0];const c=document.createElement('div');c.className='card enemy';c.dataset.name=specialCard.name;c.dataset.atk=specialCard.atk;c.dataset.def=specialCard.def;c.dataset.special='cyborg11';c.innerHTML=`<div class="card-name" style="position:absolute;z-index:50;left:2px;right:2px;top:3px;bottom:auto;height:15px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:900;color:#fff;background:#111;white-space:nowrap">${specialCard.name}</div><div class="card-atk" style="z-index:51">${specialCard.atk}/${specialCard.def}</div>`;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);z-index:60';addLog('AI',`${specialCard.name} を召喚`)}
 function addLog(who,text){const d=document.createElement('div');d.innerHTML=`<b>${who}</b> ${text}`;logEl.appendChild(d);while(logEl.children.length>8)logEl.removeChild(logEl.firstChild);logEl.scrollTop=logEl.scrollHeight}
 function openMenu(c,e){ menu.innerHTML='';const rect=c.getBoundingRect?.()||c.getBoundingClientRect();const onField=c.parentElement&&c.parentElement.classList.contains('zone');
