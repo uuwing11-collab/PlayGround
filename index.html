@@ -16,6 +16,19 @@
     .handbar{height:188px;border-top:1px solid #323232;background:#0c0c0c;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 40px}.handbar .card{position:relative;width:112px;height:168px;box-shadow:0 4px 16px #000}.handbar .card-art{height:77px;font-size:32px}.handbar .card-name{font-size:9px;height:18px}.handbar .card-text{font-size:7px}.handbar .card-stat{font-size:9px;height:16px}.handbar .card:hover{transform:translateY(-8px)}
     .log{position:absolute;left:28px;bottom:208px;width:210px;color:#aaa;font-size:9px;line-height:1.7;letter-spacing:.5px}.log b{color:#eee}.overlay{position:absolute;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20}.overlay.show{display:flex}.dialog{width:min(420px,calc(100% - 40px));background:#e7e7e7;border:5px solid #111;outline:1px solid #aaa;padding:28px;text-align:center}.dialog h1{margin:0 0 10px;font:900 28px Georgia}.dialog p{font-size:12px}.dialog button{border:2px solid #111;background:#111;color:#fff;padding:10px 18px;cursor:pointer}
     @media(max-width:700px){body{overflow:hidden}.game{grid-template-rows:72px 1fr 150px;min-height:520px}.topbar{height:72px;grid-template-columns:100px 1fr 100px;padding:8px 10px}.brand{font-size:12px}.brand b{font-size:7px}.life strong{font-size:26px}.field{width:calc(100% - 12px);grid-template-columns:1fr 74px 1fr;gap:5px}.zonegrid{grid-template-rows:70px 70px;gap:4px}.card{padding:3px}.card-art{height:30px;font-size:14px}.card-text{display:none}.side-name{height:20px}.grave{width:44px;height:58px}.log{display:none}.handbar{height:150px;padding:8px 4px;gap:3px}.handbar .card{width:20vw;height:134px}.handbar .card-art{height:55px;font-size:22px}.handbar .card-name{font-size:6px}.handbar .card-text{display:none}.handbar .card-stat{font-size:7px}.phase-btn{bottom:166px;right:8px}.turn{font-size:7px}.turn b{font-size:10px}}
+    /* White monochrome version */
+    body{background:#f4f4f4}
+    .game{background:linear-gradient(90deg,#f1f1f1 0 10%,#d8d8d8 10% 10.4%,#fff 10.4% 89.6%,#d8d8d8 89.6% 90%,#f1f1f1 90%)}
+    .topbar{color:#111;border-bottom-color:#bbb}.brand b,.life span,.phase span,.side-name{color:#666}
+    .zone{border-color:#999;background:rgba(0,0,0,.025)}
+    .card{background:#f8f8f8;box-shadow:0 5px 12px rgba(0,0,0,.25)}
+    .card-art{color:#555;background:repeating-linear-gradient(135deg,#eee 0 3px,#d8d8d8 3px 6px)}
+    .card.back{background:repeating-linear-gradient(45deg,#eee 0 5px,#aaa 5px 7px,#eee 7px 12px);outline-color:#111}
+    .card.back:after{border-color:#222}.card.selected{outline-color:#111}
+    .turn{border-color:#999;color:#555}.turn b{color:#111}.grave{border-color:#999;color:#555}
+    .phase-btn{border-color:#555;background:#fff;color:#111}.phase-btn:hover{background:#111;color:#fff}
+    .handbar{background:#eee;border-top-color:#bbb}.log{color:#555}.log b{color:#111}
+    .overlay{background:rgba(255,255,255,.82)}
   </style>
 </head>
 <body>
