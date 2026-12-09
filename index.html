@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>MONO DUEL // PHASE SIX</title>
+  <style>
+    :root { --ink:#090909; --paper:#e9e7df; --silver:#b8b8b2; --red:#b83232; --blue:#4a7283; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; height:100dvh; overflow:hidden; background:#090909; color:var(--paper); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif; }
+    button { font:inherit; }
+    #game { position:relative; height:100%; min-height:520px; background:radial-gradient(ellipse at 50% 47%,#333 0,#171717 36%,#080808 76%); overflow:hidden; }
+    #game::before { content:""; position:absolute; inset:0; opacity:.12; background-image:linear-gradient(90deg,#fff 1px,transparent 1px),linear-gradient(#fff 1px,transparent 1px); background-size:54px 54px; transform:perspective(600px) rotateX(8deg) scale(1.2); }
+
+    .hud { position:absolute; z-index:20; display:flex; align-items:center; justify-content:space-between; left:22px; right:22px; }
+    #enemyHud { top:14px; } #playerHud { bottom:14px; }
+    .identity { display:flex; align-items:center; gap:10px; }
+    .avatar { width:48px; height:48px; border:2px solid var(--paper); display:grid; place-items:center; background:#151515; clip-path:polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%); font:700 20px Georgia; }
+    .name { font-weight:800; letter-spacing:.16em; font-size:13px; }
+    .lp { margin-top:3px; font:700 23px Georgia; color:#fff; }
+    .lp span { font-size:9px; color:#aaa; letter-spacing:.12em; }
+    .handcount { border:1px solid #777; padding:5px 8px; font-size:11px; letter-spacing:.1em; }
+
+    #field { position:absolute; z-index:5; left:50%; top:51%; width:min(780px,82vw); height:min(520px,66vh); transform:translate(-50%,-50%); display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(5,1fr); gap:7px; }
+    .zone { position:relative; border:1px solid rgba(210,210,200,.35); background:rgba(185,185,175,.035); transition:.18s; }
+    .zone::after { content:attr(data-label); position:absolute; left:4px; top:3px; font-size:8px; color:rgba(255,255,255,.22); letter-spacing:.12em; }
+    .zone.magic { grid-column:span 1; }
+    .zone.drop { border-style:dashed; }
+    .monster { grid-column:span 1; height:100%; }
+    .occupied { background:rgba(230,230,220,.06); border-color:rgba(255,255,255,.65); box-shadow:inset 0 0 18px rgba(255,255,255,.06); }
+
+    .card { position:absolute; width:64px; height:90px; border:2px solid #d7d4ca; background:linear-gradient(135deg,#232323,#090909); box-shadow:0 5px 14px #000; display:flex; flex-direction:column; justify-content:flex-end; padding:5px; cursor:pointer; transition:transform .35s cubic-bezier(.2,.8,.2,1),left .35s,top .35s,filter .2s; user-select:none; z-index:8; }
+    .card::before { content:""; position:absolute; inset:7px 7px 30px; border:1px solid #777; background:repeating-linear-gradient(45deg,#111 0 4px,#292929 4px 5px); }
+    .card.enemy { transform:rotate(180deg); }
+    .card.face-down { background:#111; }
+    .card.face-down::before { inset:6px; border:3px double #777; background:repeating-linear-gradient(135deg,#1a1a1a 0 5px,#080808 5px 10px); }
+    .card-name { position:relative; z-index:2; text-align:center; font-size:8px; white-space:nowrap; overflow:hidden; }
+    .card-atk { position:absolute; right:4px; bottom:3px; font:700 9px Georgia; color:#fff; }
+    .card:hover { filter:brightness(1.35); }
+
+    #hand { position:absolute; z-index:15; left:50%; bottom:58px; height:112px; transform:translateX(-50%); display:flex; align-items:flex-end; justify-content:center; gap:-3px; }
+    #hand .card { position:relative; margin:0 -7px; bottom:0; width:70px; height:98px; }
+    #hand .card:hover { transform:translateY(-18px) scale(1.08); z-index:30; }
+
+    #phases { position:absolute; z-index:30; right:12px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+    .phase { border:0; border-right:3px solid transparent; background:transparent; color:#777; height:28px; padding:0 8px; font-size:9px; letter-spacing:.12em; cursor:default; }
+    .phase.active { color:#fff; border-right-color:#fff; background:linear-gradient(90deg,transparent,rgba(255,255,255,.12)); }
+
+    #nextPhase { position:absolute; z-index:31; right:12px; bottom:82px; width:118px; height:42px; border:1px solid #aaa; background:rgba(10,10,10,.9); color:#fff; letter-spacing:.08em; font-size:10px; cursor:pointer; clip-path:polygon(8% 0,100% 0,100% 78%,92% 100%,0 100%,0 22%); }
+    #nextPhase:hover { background:#ddd; color:#111; }
+
+    #log { position:absolute; z-index:25; left:12px; bottom:82px; width:220px; max-height:150px; overflow:hidden; border-left:1px solid #555; padding-left:8px; font-size:10px; color:#aaa; }
+    #log div { margin:5px 0; animation:logIn .25s; } #log b { color:#fff; }
+    @keyframes logIn { from {opacity:0; transform:translateX(-8px)} }
+
+    #actionMenu { position:absolute; z-index:100; display:none; width:190px; border:1px solid #aaa; background:rgba(12,12,12,.97); box-shadow:0 12px 30px #000; }
+    #actionMenu button { display:block; width:100%; height:38px; border:0; border-bottom:1px solid #333; background:transparent; color:#eee; text-align:left; padding:0 14px; letter-spacing:.12em; font-size:11px; cursor:pointer; }
+    #actionMenu button:hover { background:#ddd; color:#111; }
+
+    #banner { position:absolute; z-index:200; left:0; right:0; top:44%; height:92px; display:none; place-items:center; background:rgba(8,8,8,.88); border-top:1px solid #aaa; border-bottom:1px solid #aaa; letter-spacing:.28em; font-size:22px; text-shadow:0 2px #555; }
+    #banner.show { display:grid; animation:banner .45s both; }
+    @keyframes banner { 0% {opacity:0;transform:scaleX(.4)} 100% {opacity:1;transform:scaleX(1)} }
+
+    #turnShade { position:absolute; z-index:40; inset:0; display:none; background:rgba(0,0,0,.58); backdrop-filter:grayscale(1); }
+    #turnShade.show { display:flex; align-items:center; justify-content:center; }
+    #turnShade div { border:1px solid #ccc; padding:18px 30px; background:#111; letter-spacing:.18em; }
+
+    #endOverlay { position:absolute; z-index:300; inset:0; display:none; place-items:center; background:rgba(0,0,0,.86); }
+    #endOverlay.show { display:grid; }
+    #endOverlay .panel { text-align:center; border:1px solid #aaa; padding:34px 50px; background:#111; }
+    #endOverlay button { margin-top:18px; height:38px; border:1px solid #aaa; background:#eee; color:#111; padding:0 24px; cursor:pointer; }
+
+    @media (max-width:700px) {
+      #game { min-height:480px; } #field { width:94vw; height:58vh; top:51%; gap:3px; } .card { width:52px;height:74px;} #hand { bottom:54px;height:86px;} #hand .card {width:57px;height:80px;margin:0 -8px;} .avatar{width:40px;height:40px}.lp{font-size:18px}.hud{left:10px;right:10px} #log{display:none} #nextPhase{width:94px;right:6px} #phases{right:4px}.phase{height:24px;font-size:8px} .identity .name{font-size:10px}
+    }
+  </style>
+</head>
+<body>
+<div id="game">
+  <div class="hud" id="enemyHud"><div class="identity"><div class="avatar">S</div><div><div class="name">史上最強 AI</div><div class="lp"><span>LP </span><b id="enemyLP">8000</b></div></div></div><div class="handcount" id="enemyCount">HAND 5</div></div>
+  <div class="hud" id="playerHud"><div class="identity"><div class="avatar">D</div><div><div class="name">Duelist</div><div class="lp"><span>LP </span><b id="playerLP">8000</b></div></div></div><div class="handcount">DECK <b id="deckCount">20</b></div></div>
+
+  <div id="field">
+    <div class="zone" data-row="eMagic" data-label="M"></div><div class="zone" data-row="eMagic" data-label="M"></div><div class="zone drop" data-row="eMagic" data-label="S/T"></div><div class="zone drop" data-row="eMagic" data-label="S/T"></div><div class="zone" data-row="eMagic" data-label="M"></div><div class="zone" data-row="eMagic" data-label="M"></div>
+    <div class="zone monster" data-row="eMonster" data-label="MON"></div><div class="zone monster" data-row="eMonster" data-label="MON"></div><div class="zone monster" data-row="eMonster" data-label="MON"></div><div class="zone monster" data-row="eMonster" data-label="MON"></div><div class="zone monster" data-row="eMonster" data-label="MON"></div><div class="zone monster" data-row="eMonster" data-label="MON"></div>
+    <div></div><div></div><div></div><div></div><div></div><div></div>
+    <div class="zone monster" data-row="pMonster" data-label="MON"></div><div class="zone monster" data-row="pMonster" data-label="MON"></div><div class="zone monster" data-row="pMonster" data-label="MON"></div><div class="zone monster" data-row="pMonster" data-label="MON"></div><div class="zone monster" data-row="pMonster" data-label="MON"></div><div class="zone monster" data-row="pMonster" data-label="MON"></div>
+    <div class="zone" data-row="pMagic" data-label="M"></div><div class="zone" data-row="pMagic" data-label="M"></div><div class="zone drop" data-row="pMagic" data-label="S/T"></div><div class="zone drop" data-row="pMagic" data-label="S/T"></div><div class="zone" data-row="pMagic" data-label="M"></div><div class="zone" data-row="pMagic" data-label="M"></div>
+  </div>
+
+  <div id="hand"></div>
+  <div id="phases"><button class="phase">DRAW</button><button class="phase">STANDBY</button><button class="phase active">MAIN 1</button><button class="phase">BATTLE</button><button class="phase">MAIN 2</button><button class="phase">END</button></div>
+  <button id="nextPhase">フェーズ進行 ▶</button>
+  <div id="log"><div><b>SYSTEM</b> Duel start</div></div>
+  <div id="actionMenu"></div>
+  <div id="banner"></div>
+  <div id="turnShade"><div>相手ターン</div></div>
+  <div id="endOverlay"><div class="panel"><h2 id="endTitle">DUEL END</h2><button onclick="location.reload()">RESTART</button></div></div>
+</div>
+<script>
+const cards=[
+ ['青眼の白龍','3000'],['ブラック・マジシャン','2500'],['真紅眼の黒竜','2400'],['ジェノサイド・ウォリア','1500'],['エルフの剣士','1400'],['バスター・ブレイダー','2600'],['暗黒騎士ガイア','2300'],['サイバー・ドラゴン','2100'],['炎の剣士','1800'],['ウィジャ盤','0'],['死者蘇生','0'],['マジック・ジャマー','0']
+];
+let playerLP=8000,enemyLP=8000,deck=20,enemyDeck=20,turn='player',phase=2,enemyTurnCount=0;
+const handEl=document.getElementById('hand'), menu=document.getElementById('actionMenu'), logEl=document.getElementById('log');
+const zones={pMonster:[...document.querySelectorAll('[data-row="pMonster"]')],pMagic:[...document.querySelectorAll('[data-row="pMagic"]')],eMonster:[...document.querySelectorAll('[data-row="eMonster"]')],eMagic:[...document.querySelectorAll('[data-row="eMagic"]')]};
+const phaseNames=['DRAW','STANDBY','MAIN 1','BATTLE','MAIN 2','END'];
+let hand=[];
+function makeCard(index,enemy=false){ const c=document.createElement('div'); c.className='card'+(enemy?' enemy':''); c.dataset.name=cards[index][0]; c.dataset.atk=cards[index][1]; c.innerHTML=`<div class="card-name">${cards[index][0]}</div>${cards[index][1]!='0'?'<div class="card-atk">'+cards[index][1]+'</div>':''}`; c.onclick=e=>{if(!enemy&&turn==='player')openMenu(c,e)}; return c; }
+function init(){ for(let i=0;i<5;i++){const c=makeCard(i);hand.push(c);handEl.appendChild(c)} }
+function addLog(who,text){const d=document.createElement('div');d.innerHTML=`<b>${who}</b> ${text}`;logEl.appendChild(d);while(logEl.children.length>8)logEl.removeChild(logEl.firstChild);logEl.scrollTop=logEl.scrollHeight}
+function openMenu(c,e){ menu.innerHTML='';const rect=c.getBoundingRect?.()||c.getBoundingClientRect();const acts=c.dataset.atk!='0'?['SUMMON','SET','ACT','攻撃表示にする']:['SET','ACT','発動']; for(const a of acts){const b=document.createElement('button');b.textContent=a;b.onclick=()=>action(c,a);menu.appendChild(b)}menu.style.display='block';menu.style.left=Math.min(innerWidth-200,Math.max(5,e.clientX-95))+'px';menu.style.top=Math.max(5,rect.top-10*(acts.length+1))+'px'; }
+function action(c,a){menu.style.display='none'; if(a==='SUMMON'||a==='SET'||a==='攻撃表示にする'){let row=zones.pMonster;if(a==='SET') row=zones.pMagic;const z=row.find(x=>!x.classList.contains('occupied'));if(!z){addLog('SYSTEM','モンスターゾーンがありません');return} c.classList.add(a==='SET'?'face-down':'');z.appendChild(c);z.classList.add('occupied');c.style.position='absolute';c.style.left='50%';c.style.top='50%';c.style.transform=a==='SET'?'translate(-50%,-50%)':'translate(-50%,-50%)';hand.splice(hand.indexOf(c),1);addLog('PLAYER',`${c.dataset.name} を${a==='SET'?'セット':a==='SUMMON'?'召喚':'攻撃表示'}`);banner(a==='SUMMON'?'召喚':a==='SET'?'セット':'攻撃表示');}
+ else if(a==='ACT'||a==='発動'){let z=zones.pMagic.find(x=>!x.classList.contains('occupied'));if(!z)return;z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)';hand.splice(hand.indexOf(c),1);addLog('PLAYER',`${c.dataset.name} を発動`);banner('アクト');}
+}
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!e.target.classList.contains('card'))menu.style.display='none'});
+function banner(t){const b=document.getElementById('banner');b.textContent=t;b.className='show';setTimeout(()=>b.className='',650)}
+function updatePhases(){document.query.querySelectorAll('.phase').forEach((b,i)=>b.classList.toggle('active',i===phase))}
+function nextPhase(){if(turn!=='player')return;phase++;if(phase>=6){phase=0;enemyTurn();return}if(phase===3) banner('バトルフェーズ');updatePhases();}
+document.getElementById('nextPhase').onclick=nextPhase;
+function enemyAction(){const shade=document.getElementById('turnShade');shade.classList.add('show');turn='enemy';banner('相手ターン');setTimeout(()=>addLog('AI','カードをセットしました'),500);setTimeout(()=>{const z=zones.eMagic.find(x=>!x.classList.contains('occupied'));if(z){const c=makeCard(10+((enemyTurnCount)%2),true);c.classList.add('face-down');z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg)';addLog('AI','魔法・罠ゾーンにセット');}},1200);
+ setTimeout(()=>{const z=zones.eMonster.find(x=>!x.classList.contains('occupied'));if(z&&enemyDeck>0){const c=makeCard((enemyTurnCount+1)%9,true);z.appendChild(c);z.classList.add('occupied');c.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg)';enemyDeck--;document.getElementById('enemyCount').textContent='HAND '+(5-(enemyTurnCount%3));addLog('AI',`${c.dataset.name} を召喚`);}},1800);
+ setTimeout(()=>{let attackers=[...document.querySelectorAll('.zone[data-row="eMonster"] .card')];let defenders=[...document.querySelectorAll('.zone[data-row="pMonster"] .card')];if(attackers.length){const a=attackers[attackers.length-1];addLog('AI','攻撃宣言');banner('アタック');if(defenders.length){const d=defenders[0];const av=+a.dataset.atk||0,dv=+d.dataset.atk||0;if(av>dv){d.remove();d.parentElement.classList.remove('occupied');enemyLP;playerLP=Math.max(0,playerLP+(dv-av));addLog('AI',`ダメージ ${Math.max(0,av-dv)}`)}else if(dv>av){a.remove();a.parentElement.classList.remove('occupied');enemyLP=Math.max(0,enemyLP+(av-dv));addLog('AI',`相手のモンスターが勝りました`)}else{a.remove();d.remove();a.parentElement.classList.remove('occupied');d.parentElement.classList.remove('occupied')}}else{const dmg=+a.dataset.atk||500;playerLP=Math.max(0,playerLP-dmg);addLog('AI',`直接攻撃 ${dmg} ダメージ`)}}updateLP();},3000);
+ setTimeout(()=>{shade.classList.remove('show');enemyTurnCount++;playerTurn()},4100);
+}
+function enemyTurn(){turn='enemy';enemyAction()}
+function playerTurn(){turn='player';phase=2;updatePhases();if(deck>0){deck--;document.getElementById('deckCount').textContent=deck;if(hand.length<6){const c=makeCard((Math.floor(Math.random()*9)),false);hand.push(c);handEl.appendChild(c)} }banner('プレイヤーターン');addLog('SYSTEM','Your turn');}
+function updateLP(){document.getElementById('playerLP').textContent=playerLP;document.getElementById('enemyLP').textContent=enemyLP;if(playerLP<=0||enemyLP<=0){const win=enemyLP<=0;document.getElementById('endTitle').textContent=win?'YOU WIN':'YOU LOSE';document.getElementById('endOverlay').classList.add('show')}}
+function updatePhases(){document.querySelectorAll('.phase').forEach((b,i)=>b.classList.toggle('active',i===phase))}
+init();updatePhases();
+</script>
+</body>
+</html>
