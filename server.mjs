@@ -4,8 +4,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { extname, resolve, sep } from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
 
-const root = process.cwd();
-const port = Number(process.env.PORT || 3002);
+const root = process.env.STATIC_DIR ? resolve(process.env.STATIC_DIR) : resolve(process.cwd(), 'dist');
+const port = Number(process.env.PORT || 3000);
 const rooms = new Map();
 const cards = [
   { n: '灰色の騎士', p: 1800, a: 1200, t: 'MONSTER' },
