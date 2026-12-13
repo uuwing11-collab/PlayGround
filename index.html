@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shadow Duel Nexus</title>
+<style>
+:root{--gold:#e9c45b;--ink:#080a12;--panel:#11172c;--cyan:#55d6eb}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#edf2ff;background:#050713}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 46%,#283b76 0,#12162d 28%,#080a18 66%,#03040a 100%);z-index:-2}
+body:after{content:"";position:fixed;inset:0;opacity:.22;z-index:-1;background-image:linear-gradient(30deg,#ffffff12 1px,transparent 1px),linear-gradient(150deg,#ffffff12 1px,transparent 1px);background-size:38px 66px}
+#game{height:100dvh;display:grid;grid-template-rows:58px minmax(0,1fr) 190px;max-width:1500px;margin:auto;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:1px solid #7581b24a;background:#070917cc;box-shadow:0 5px 20px #0009}
+.logo{font-size:20px;letter-spacing:3px;font-weight:bold;text-shadow:0 0 15px #8f9fff}.logo b{color:var(--gold)}
+#turnBadge{position:absolute;left:50%;transform:translateX(-50%);border:1px solid #9ba7e0;padding:8px 16px;border-radius:3px;background:#181e3ccc;color:#fff;font-size:13px;letter-spacing:2px}
+.iconbtn{border:1px solid #6872a9;background:#11162b;color:#dfe5ff;border-radius:6px;width:38px;height:38px;font-family:Arial;margin-left:6px}.iconbtn:active{transform:scale(.94)}
+#board{min-height:0;display:grid;grid-template-columns:minmax(150px,220px) minmax(300px,1fr) minmax(150px,220px);gap:12px;padding:10px 16px 8px}
+.duelist{display:flex;flex-direction:column;justify-content:center;gap:8px}.duelist.right{align-items:flex-end}.portrait{width:110px;height:110px;border-radius:50%;border:3px solid #6f78b2;box-shadow:0 0 28px #5364af66, inset 0 0 25px #000;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle,#344072,#0d1021 70%);position:relative}
+.right .portrait{border-color:#b26f69;box-shadow:0 0 28px #b75b5666,inset 0 0 25px #000}.name{font-size:16px;font-weight:bold;letter-spacing:1px}.lpbox{width:145px;background:#090c1af2;border:1px solid #7783bb;padding:7px 12px;border-radius:5px;box-shadow:0 5px 16px #0008}.lpbox small{display:block;color:#8d96bd;font-family:Arial;font-size:9px;letter-spacing:2px}.lpnum{font-family:Arial;color:#81e2d1;font-size:22px;font-weight:bold}.right .lpnum{color:#ff9e82}
+#field{min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:8px;align-content:center}.row{display:grid;grid-template-columns:repeat(5,86px);justify-content:center;gap:8px}.zone{width:86px;height:116px;border:1px solid #7381bd88;border-radius:5px;background:linear-gradient(145deg,#151b3766,#080b1d99);box-shadow:inset 0 0 18px #687ac122;position:relative}.zone:before{content:"";position:absolute;inset:9px;border:1px solid #8793d322;border-radius:3px}.zone.selected{border-color:#e5c963;box-shadow:0 0 18px #e5c96388}.zone.canAttack{border-color:#69df9e;box-shadow:0 0 15px #69df9e88}.opp{transform:rotate(180deg)}
+.card{position:absolute;inset:-1px;border:7px solid #b69a49;border-radius:5px;background:linear-gradient(145deg,#edcf7a,#6e5222);color:#151524;box-shadow:0 5px 12px #000b;overflow:hidden;font-family:Arial;cursor:pointer}.card:active{transform:scale(.96)}.card .pic{height:58px;margin:2px 2px 0;border:2px solid #4d3a20;background:radial-gradient(circle at 65% 35%,#ffef9d,#4aa6a0 18%,#25284d 48%,#090b18 70%);display:grid;place-items:center;font-size:28px}.card .ctitle{font-size:7px;line-height:9px;height:9px;font-weight:bold;text-align:center;overflow:hidden}.card .stats{position:absolute;right:3px;bottom:1px;font-size:8px;font-weight:bold}.card.magic{background:linear-gradient(145deg,#79b3b0,#1f5558);border-color:#a8d1c9}.card.monster{background:linear-gradient(145deg,#e3bd6b,#784a25)}
+#hand{display:flex;align-items:flex-end;justify-content:center;height:190px;gap:6px;padding:8px 12px 10px;border-top:1px solid #7581b255;background:linear-gradient(0deg,#070916fa,#11142bd9);box-shadow:0 -8px 24px #0009}.handcard{width:104px;height:145px;flex:0 1 104px}.handcard .pic{height:82px}.handcard .ctitle{height:16px;font-size:9px}.handcard .stats{font-size:10px}.handcard:hover{transform:translateY(-9px);z-index:3}.handcard.used{opacity:.55;filter:saturate(.4)}
+#controls{position:absolute;right:18px;bottom:202px;display:flex;gap:8px}.action{height:40px;padding:0 16px;border:1px solid #bda84d;border-radius:4px;color:#fff8d5;background:linear-gradient(#4b442d,#25231c);font-family:Arial;font-weight:bold;letter-spacing:1px;box-shadow:0 4px 12px #0009}.action.primary{border-color:#7ccbd7;background:linear-gradient(#34707c,#1a3b49)}
+#log{position:absolute;left:16px;bottom:202px;width:min(350px,34vw);height:44px;padding:7px 10px;background:#080a14e8;border-left:2px solid #9aadd9;font:11px/14px Arial;color:#cbd3ee;overflow:hidden}
+.modal{position:fixed;inset:0;background:#03040aaa;display:none;align-items:center;justify-content:center;z-index:20}.modal.show{display:flex}.dialog{width:min(430px,90vw);padding:28px;text-align:center;border:1px solid #8896c6;background:linear-gradient(145deg,#19213e,#090b18);box-shadow:0 20px 60px #000}.dialog h1{margin:0 0 8px;color:#eed678;letter-spacing:4px}.dialog p{color:#bfc6dd}.dialog button{margin-top:12px;padding:12px 24px}
+@media(max-width:800px){#game{grid-template-rows:52px minmax(0,1fr) 156px}header{padding:6px 8px}.logo{font-size:14px}#turnBadge{font-size:9px;padding:7px 8px}.iconbtn{width:32px;height:32px}#board{grid-template-columns:82px 1fr 82px;gap:3px;padding:6px 3px}.portrait{width:58px;height:58px;font-size:34px}.name{font-size:11px}.lpbox{width:74px;padding:5px}.lpnum{font-size:15px}.row{grid-template-columns:repeat(5,calc((100vw - 178px)/5));gap:3px}.zone{width:100%;height:92px}.card{border-width:4px}.card .pic{height:42px;font-size:20px}.card .ctitle{font-size:6px}.card .stats{font-size:7px}#hand{height:156px;padding:5px 2px}.handcard{width:70px;height:128px}.handcard .pic{height:68px}.handcard .ctitle{font-size:7px}#controls{right:5px;bottom:160px}.action{height:34px;padding:0 8px;font-size:10px}#log{left:5px;bottom:160px;width:calc(100% - 190px);height:38px;font-size:9px}}
+</style>
+</head><body>
+<div id="game">
+<header><div class="logo"><b>SHADOW</b> DUEL NEXUS</div><div id="turnBadge">YOUR TURN</div><div><button class="iconbtn" id="sound" title="Sound">♪</button><button class="iconbtn" id="help" title="Help">?</button></div></header>
+<div id="board"><div class="duelist"><div class="portrait">☯</div><div class="name">KAEL</div><div class="lpbox"><small>LIFE POINTS</small><div class="lpnum" id="oppLP">8000</div></div></div>
+<div id="field"><div class="row opp" id="oppRow"></div><div class="row" id="youRow"></div></div>
+<div class="duelist right"><div class="portrait">♞</div><div class="name">YOU</div><div class="lpbox"><small>LIFE POINTS</small><div class="lpnum" id="youLP">8000</div></div></div></div>
+<div id="log">Draw a card and summon a monster to begin.</div><div id="controls"><button class="action" id="endTurn">END TURN</button></div>
+<div id="hand"></div>
+</div>
+<div class="modal" id="modal"><div class="dialog"><h1 id="modalTitle">DUEL COMPLETE</h1><p id="modalText"></p><button class="action primary" id="restart">PLAY AGAIN</button></div></div>
+<script>
+const library=[
+{name:'Neon Dragon',atk:1800,def:1200,art:'🐉',type:'monster'}, {name:'Void Sentinel',atk:1500,def:1900,art:'🛡️',type:'monster'},
+{name:'Solar Valkyrie',atk:2000,def:1400,art:'👑',type:'monster'}, {name:'Abyss Wyrm',atk:1700,def:1600,art:'🐲',type:'monster'},
+{name:'Frost Magus',atk:1300,def:2200,art:'🧙',type:'monster'}, {name:'Celestial Knight',atk:2200,def:800,art:'⚔️',type:'monster'},
+{name:'Nexus Barrier',atk:0,def:0,art:'✦',type:'magic'}, {name:'Nova Strike',atk:0,def:0,art:'☄',type:'magic'},
+{name:'Twin Rebirth',atk:0,def:0,art:'◈',type:'magic'}];
+let deck=[],youHand=[],oppField=[],youField=[null,null,null,null,null],youLP,oppLP,turn=1,selected=null,phase='main',busy=false;
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function makeDeck(){deck=[];for(let i=0;i<28;i++)deck.push({...library[i%library.length],uid:Math.random()});return shuffle(deck)}
+function cardHTML(c,hand=false){return `<div class="card ${c.type}" data-uid="${c.uid}"><div class="pic">${c.art}</div><div class="ctitle">${c.name}</div>${c.type==='monster'?`<div class="stats">${c.atk}/${c.def}</div>`:''}</div>`}
+function init(){makeDeck();youHand=[];oppField=[];youField=[null,null,null,null,null];youLP=oppLP=8000;turn=1;selected=null;phase='main';busy=false;document.getElementById('modal').classList.remove('show');for(let i=0;i<5;i++)youHand.push(deck.pop());oppField=[makeOpp(),makeOpp(),null,null,null];render();log('Draw a card and summon a monster to begin.')}
+function makeOpp(){const c={...library[Math.floor(Math.random()*6)],uid:Math.random()};c.face=true;c.attacked=false;return c}
+function log(s){document.getElementById('log').textContent=s}
+function render(){document.getElementById('youLP').textContent=youLP;document.getElementById('oppLP').textContent=oppLP;document.getElementById('turnBadge').textContent=phase==='battle'?'BATTLE PHASE':(turn%2?'YOUR TURN':"KAEL'S TURN");
+const opp=document.getElementById('oppRow');opp.innerHTML='';oppField.forEach((c,i)=>{const z=document.createElement('div');z.className='zone';if(c)z.innerHTML=cardHTML(c);opp.appendChild(z)});
+const you=document.getElementById('youRow');you.innerHTML='';youField.forEach((c,i)=>{const z=document.createElement('div');z.className='zone';if(c){z.innerHTML=cardHTML(c);if(phase==='battle'&&selected===c)z.classList.add('selected');if(phase==='battle'&&!c.attacked&&selected)z.classList.add('canAttack')}you.appendChild(z)});
+for(let i=0;i<5;i++){let z=you.children[i];if(z)addZoneEvents(z,i)}
+const hand=document.getElementById('hand');hand.innerHTML='';youHand.forEach((c,i)=>{const d=document.createElement('div');d.className='handcard'+(c.type==='monster'&&youField.every(x=>x)?' used':'');d.innerHTML=cardHTML(c,true);d.onclick=()=>playHand(i,c);hand.appendChild(d)});
+}
+function addZoneEvents(z,i){z.onclick=()=>{if(busy||turn%2===0)return;if(selected&&phase==='battle'){attack(i)} }}
+function playHand(i,c){if(busy||turn%2===0)return;if(c.type==='monster'){let n=youField.findIndex(x=>!x);if(n<0)return log('Your monster zone is full.');youField[n]={...c,uid:Math.random(),attacked:false};youHand.splice(i,1);log(`${c.name} summoned!`)}else{if(c.name==='Nexus Barrier'){let t=youField.filter(x=>x)[0];if(t)t.def+=500}else if(c.name==='Nova Strike'){oppField=oppField.map(x=>x&&Math.random()<.65?null:x)}else{youLP=Math.min(8000,youLP+800)}youHand.splice(i,1);log(`${c.name} activated!`)}render()}
+function attack(targetIndex){let src=selected;if(!src||src.attacked)return;src.attacked=true;const target=oppField[targetIndex];if(target){if(src.atk>target.atk){oppLP-=src.atk-target.atk;oppField[targetIndex]=null;log(`${src.name} destroys ${target.name}!`)}else if(src.atk<target.atk){youLP-=target.atk-src.atk;log(`${target.name} survives!`)}else log('The monsters clash!') }else{oppLP-=src.atk;log(`${src.name} attacks directly for ${src.atk}!`)}selected=null;if(youLP<=0||oppLP<=0)return endGame();render();}
+function oppTurn(){if(busy)return;busy=true;turn=0;phase='main';selected=null;render();log("Kael is preparing an attack...");setTimeout(()=>{oppField=oppField.map((c,i)=>c?c:(Math.random()<.45?makeOpp():null));oppField=oppField.filter((x,i)=>i<5);while(oppField.length<5)oppField.push(null);let live=oppField.filter(x=>x);live.forEach(c=>{let m=youField.findIndex(x=>x);if(m>=0){const target=youField[m];if(c.atk>=target.atk){youLP-=Math.abs(c.atk-target.atk);youField[m]=null}else{oppLP-=target.atk-c.atk}}else youLP-=c.atk});if(youLP<=0||oppLP<=0)return endGame();render();setTimeout(()=>{busy=false;turn=1;phase='main';youField.forEach(c=>{if(c)c.attacked=false});if(deck.length&&!youHand.length)youHand.push(deck.pop());else if(deck.length&&youHand.length<6)youHand.push(deck.pop());log('Your turn. Summon or enter Battle Phase.');render()},850)},900)}
+function endGame(){busy=true;document.getElementById('modalTitle').textContent=youLP>oppLP?'DUEL WON':'DUEL LOST';document.getElementById('modalText').textContent=youLP>oppLP?'Kael was defeated. The Nexus is yours.':'Kael stands victorious this time.';document.getElementById('modal').classList.add('show')}
+document.getElementById('endTurn').onclick=()=>{if(busy||turn%2===0)return;if(phase==='main'){phase='battle';selected=null;youField.forEach(c=>{if(c)c.attacked=false});log('Battle Phase: select a monster, then an enemy zone.');render()}else{oppTurn()}};
+document.querySelectorAll('.zone');document.getElementById('restart').onclick=init;
+document.getElementById('help').onclick=()=>{log('Select a monster in hand to summon it. End Turn opens Battle Phase; select a monster, then an opponent zone.')};document.getElementById('sound').onclick=e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♪'?'×':'♪'};
+// allow selecting monsters for battle
+document.getElementById('youRow').addEventListener('click',e=>{if(phase==='battle'&&!busy){const z=e.target.closest('.zone');if(!z)return;const i=[...z.parentElement.children].indexOf(z);const c=youField[i];if(c&&!c.attacked){selected=c;log(`${c.name} selected. Choose an enemy zone.`);render()}}});
+document.getElementById('oppRow').addEventListener('click',e=>{if(phase==='battle'&&selected&&!busy){const z=e.target.closest('.zone');if(!z)return;const i=[...z.parentElement.children].indexOf(z);attack(i)}});
+init();
+</script></body></html>
